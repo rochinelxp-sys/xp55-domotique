@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XP55 DOMOTIQUE</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f1f3f5;
+      padding: 25px;
+    }
+    .panel {
+      max-width: 400px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 16px;
+      margin: 10px 0;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      font-size: 18px;
+      background: #1769aa;
+    }
+    #status { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>XP55 DOMOTIQUE</h1>
+    <p>Bienvenue sur notre interface de commande.</p>
+
+    <button onclick="sendCommand('ALLUMER')">Allumer</button>
+    <button onclick="sendCommand('ETEINDRE')">Éteindre</button>
+
+    <p id="status">Connexion non démarrée</p>
+  </div>
+
+  <script>
+    const socket = new WebSocket(
+      "wss://xp55-websocket-server-7.onrender.com"
+    );
+
+    socket.onopen = function() {
+      document.getElementById("status").textContent =
+        "Connecté au serveur Render";
+    };
+
+    socket.onclose = function() {
+      document.getElementById("status").textContent =
+        "Déconnecté du serveur";
+    };
+
+    socket.onerror = function() {
+      document.getElementById("status").textContent =
+        "Erreur de connexion";
+    };
+
+    function sendCommand(command) {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(command);
+        document.getElementById("status").textContent =
+          "Commande envoyée : " + command;
+      } else {
+        document.getElementById("status").textContent =
+          "Serveur non connecté";
+      }
+    }
+  </script>
+</body>
+</html>
